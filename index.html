@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mind Flow Systems</title>
+    
+    <!-- الخطوط الخارجية -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+
+    <style>
+        /* =============================================   
+           CSS VARIABLES — ألوان ومتغيرات التصميم
+        ============================================= */
+        :root { 
+            --bg: #331a8ae7; 
+            --surface:   #64579e; 
+            --surface2: #9489c9; 
+            --border: rgba(201, 196, 219, 0.15); 
+            --purple: #3a2675; 
+            --purple-dark: #240952; 
+            --blue: #3a2979; 
+            --pink: #db94b9; 
+            --text: #101011; 
+            --text-muted: rgb(5, 5, 5); 
+            --text-dim: rgb(240, 240, 240); 
+            --card-glow: 0 0 40px rgba(124,58,237,0.12); 
+            --radius: 18px; 
+            --font-ar: 'Tajawal', sans-serif; 
+            --font-en: 'DM Sans', sans-serif;
+        }
+        [data-lang="en"] { direction: ltr; }
+        [data-lang="ar"] { direction: rtl; }
+
+        /* =============================================
+           RESET & BASE
+        ============================================= */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-ar);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* =============================================
+           ANIMATED BACKGROUND — خلفية متحركة
+        ============================================= */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 60% 40% at 20% 20%, rgba(186, 171, 212, 0.5) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 50% at 80% 80%, rgba(124, 140, 160, 0.664) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 40% at 60% 10%, rgba(161, 95, 187, 0.705) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* =============================================
+           PAGES — الصفحات
+        ============================================= */
+        .page { display: none; min-height: 100vh; position: relative; z-index: 1; }
+        .page.active { display: block; animation: fadeUp 0.5s ease; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =============================================
+           LANGUAGE TOGGLE & STYLES
+        ============================================= */
+        .lang-toggle {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 999;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--purple);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+        }
+        .hero-logo { text-align: center; padding: 3rem 1rem 1.5rem; }
+        .logo-orb { font-size: 3.5rem; margin-bottom: 1rem; }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; width: 100%; max-width: 480px; box-shadow: var(--card-glow); }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted); }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.75rem 1rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: inherit; }
+        .btn { width: 100%; padding: 0.75rem; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 1rem; font-family: inherit; }
+        .btn-primary { background: var(--purple-dark); color: #fff; }
+        .alert { padding: 0.75rem; border-radius: 10px; display: none; margin-bottom: 1rem; font-size: 0.9rem; }
+        .alert.show { display: block; }
+        .alert-error { background: rgba(0, 0, 0, 0.2); color: #572d64; border: 1px solid rgba(185, 68, 239, 0.76); }
+        .divider { text-align: center; margin: 1rem 0; color: var(--text-dim); }
+        .toggle-text { text-align: center; font-size: 0.9rem; color: var(--text-muted); }
+        .toggle-text span:last-child { color: var(--purple); cursor: pointer; text-decoration: underline; }
+        .mh-banner { background: rgba(174, 167, 194, 0.1); border: 1px solid rgba(215, 210, 228, 0.2); padding: 0.75rem; border-radius: 10px; display: flex; gap: 0.5rem; font-size: 0.85rem; margin-bottom: 1.25rem; color: var(--purple); }
+        .tags-wrap { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+        .tag { background: var(--surface2); border: 1px solid var(--border); padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.85rem; cursor: pointer; }
+        .tag.selected { background: var(--purple-dark); border-color: var(--purple); }
+        .progress-bar-wrap { background: var(--surface2); height: 6px; border-radius: 3px; margin-bottom: 1.5rem; overflow: hidden; }
+        .progress-bar-fill { background: var(--purple); height: 100%; transition: width 0.3s ease; }
+        .q-block { margin-bottom: 1.5rem; }
+        .q-text { font-weight: bold; margin-bottom: 0.75rem; }
+        .q-options { display: flex; gap: 0.5rem; }
+        .opt-btn { flex: 1; padding: 0.6rem; background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; cursor: pointer; font-family: inherit; }
+        .opt-btn.selected { background: var(--purple-dark); border-color: var(--purple); }
+        .navbar { display: none; background: var(--surface); padding: 1rem; border-bottom: 1px solid var(--border); justify-content: space-between; align-items: center; }
+        .navbar.visible { display: flex; }
+        .nav-links { display: flex; gap: 1rem; }
+        .nav-link { color: var(--text-muted); text-decoration: none; cursor: pointer; }
+        .nav-link.active { color: var(--purple); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <!-- زر تغيير اللغة السريع -->
+    <button id="lang-btn" class="lang-toggle" onclick="toggleLang()">EN</button>
+
+    <!-- الهيدر أو البار العلوي (يظهر بعد تسجيل الدخول) -->
+    <nav class="navbar" id="navbar">
+        <div style="font-weight: 900; color: var(--purple);">Mind Flow</div>
+        <div class="nav-links">
+            <span class="nav-link active" onclick="goTo('profile')">الملف الشخصي</span>
+            <span class="nav-link" onclick="logout()">خروج</span>
+        </div>
+    </nav>
+
+    <!-- ================================================== 
+         صفحة 1 — تسجيل الدخول وإنشاء الحساب
+    ================================================== -->
+    <section class="page active" id="page-auth">
+        <!-- الشعار الرئيسي -->
+        <div class="hero-logo">
+            <div class="logo-orb">🧠</div>
+            <h1 data-ar="مايند فلو سيستمز" data-en="Mind Flow Systems">مايند فلو سيستمز</h1>
+            <p data-ar="منصة التوظيف الذكية التي تراعي صحتك النفسية وبيئة عملك المثالية — مجانية للجميع" 
+               data-en="Smart recruitment that considers your mental comfort and ideal work environment — free for everyone">
+               منصة التوظيف الذكية التي تراعي صحتك النفسية وبيئة عملك المثالية — مجانية للجميع
+            </p>
+        </div>
+
+        <div style="padding: 0 1rem 3rem; display:flex; justify-content:center;">
+            <div class="card">
+                <!-- تنبيه الأخطاء -->
+                <div class="alert" id="auth-alert"></div>
+
+                <!-- ===== نموذج إنشاء حساب ===== -->
+                <div id="signup-form">
+                    <div class="section-head">
+                        <div class="section-title" style="font-size:1.5rem; font-weight:700; margin-bottom:0.25rem;" data-ar="إنشاء حساب جديد" data-en="Create Account">إنشاء حساب جديد</div>
+                        <div class="section-sub" style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;" data-ar="انضم مجاناً — لا يشترط سن معين" data-en="Join for free — open to everyone">انضم مجاناً — لا يشترط سن معين</div>
+                    </div>
+                    <!-- لافتة دعم نفسي -->
+                    <div class="mh-banner">
+                        <span class="mh-icon">💜</span>
+                        <span data-ar="نحن هنا لدعمك في رحلة البحث عن وظيفة تناسب شخصيتك وصحتك النفسية." 
+                              data-en="We're here to support you in finding a job that fits your personality and mental well-being.">
+                              نحن هنا لدعمك في رحلة البحث عن وظيفة تناسب شخصيتك وصحتك النفسية.
+                        </span>
+                    </div>
+                    <div class="form-group">
+                        <label data-ar="الاسم الكامل" data-en="Full Name">الاسم الكامل</label>
+                        <input type="text" id="su-name" placeholder="مثال: أحمد محمد" data-ar-placeholder="مثال: أحمد محمد" data-en-placeholder="e.g. Ahmed Mohamed"/>
+                    </div>
+                    <div class="form-group">
+                        <label data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</label>
+                        <input type="email" id="su-email" placeholder="you@email.com" data-ar-placeholder="you@email.com" data-en-placeholder="you@email.com"/>
+                    </div>
+                    <div class="form-group">
+                        <label data-ar="كلمة المرور" data-en="Password">كلمة المرور</label>
+                        <input type="password" id="su-pass" placeholder="٦ أحرف على الأقل" data-ar-placeholder="٦ أحرف على الأقل" data-en-placeholder="At least 6 characters"/>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="handleSignup()">
+    <span data-ar="إنشاء الحساب" data-en="Sign Up">إنشاء حساب</span>
+</button>
+                    <div class="divider"><span data-ar="أو" data-en="or">أو</span></div>
+                    <div class="toggle-text">
+                        <span data-ar="لديك حساب بالفعل؟ " data-en="Already have an account? ">لديك حساب بالفعل؟ </span>
+                        <span onclick="toggleAuth()" data-ar="تسجيل الدخول" data-en="Log In">تسجيل الدخول</span>
+                    </div>
+                </div>
+
+                <!-- ===== نموذج تسجيل الدخول ===== -->
+                <div id="login-form" style="display:none;">
+                    <div class="section-head">
+                        <div class="section-title" style="font-size:1.5rem; font-weight:700; margin-bottom:0.25rem;" data-ar="مرحباً بعودتك اتمني يكون يومك لذيذ النهارده 👋" data-en="Welcome Back 👋">مرحباً بعودتك اتمني يكون يكومك لذيذ النهارده 👋</div>
+                        <div class="section-sub" style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;" data-ar="سجّل دخولك لرؤية وظائفك المناسبة" data-en="Log in to see your matched jobs">سجّل دخولك لرؤية وظائفك المناسبة</div>
+                    </div>
+                    <div class="form-group">
+                        <label data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</label>
+                        <input type="email" id="li-email" placeholder="you@email.com" data-ar-placeholder="you@email.com" data-en-placeholder="you@email.com"/>
+                    </div>
+                    <div class="form-group">
+                        <label data-ar="كلمة المرور" data-en="Password">كلمة المرور</label>
+                        <input type="password" id="li-pass" placeholder="كلمة المرور" data-ar-placeholder="كلمة المرور" data-en-placeholder="Your password"/>
+                    </div>
+                    <button class="btn btn-primary" onclick="handleLogin()">
+                        <span data-ar="دخول" data-en="Log In">دخول</span>
+                    </button>
+                    <div class="divider"><span data-ar="أو" data-en="or">أو</span></div>
+                    <div class="toggle-text">
+                        <span data-ar="ليس لديك حساب؟ " data-en="New here? ">ليس لديك حساب؟ </span>
+                        <span onclick="toggleAuth()" data-ar="إنشاء حساب" data-en="Create Account">إنشاء حساب</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================== 
+         صفحة 2 — الملف الشخصي
+    ================================================== -->
+    <section class="page" id="page-profile">
+    <div style="padding: 3rem 1rem; display:flex; justify-content:center;">
+        <div class="card">
+            <div style="text-align:center; margin-bottom:1.5rem;">
+                <div id="profile-avatar" style="width:70px; height:70px; background:var(--purple-dark); border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:bold; margin-bottom:0.5rem;">أ</div>
+                <div style="font-size:1.1rem; font-weight:900; color:var(--text);" id="profile-name-disp"></div>
+                <div style="font-size:0.82rem; color:var(--text-muted);" id="profile-email-disp"></div>
+            </div>
+
+            <div class="form-group">
+                <label data-ar="مهاراتك (اضغط للاختيار)" data-en="Your Skills (tap to select)">مهاراتك (اضغط للاختيار)</label>
+                <div class="tags-wrap" id="skills-tags">
+                    <span class="tag" data-key="design" onclick="toggleTag(this)">تصميم</span>
+                    <span class="tag" data-key="ai" onclick="toggleTag(this)">ذكاء اصطناعي</span>
+                    <span class="tag" data-key="office" onclick="toggleTag(this)">برامج الأوفيس</span>
+                    <span class="tag" data-key="programming" onclick="toggleTag(this)">برمجة</span>
+                    <span class="tag" data-key="data_analyst" onclick="toggleTag(this)">تحليل بيانات</span>
+                    <span class="tag" data-key="marketing" onclick="toggleTag(this)">تسويق</span>
+                    <span class="tag" data-key="assistant" onclick="toggleTag(this)">مساعد</span>
+                    <span class="tag" data-key="content_creator" onclick="toggleTag(this)">منشئ محتوى</span>
+                </div>
+            </div>
+        <div id="motivation-box" style="margin-top: 1.5rem; padding: 1rem; background: rgba(167, 139, 250, 0.1); border-radius: 12px; border: 1px solid rgba(167, 139, 250, 0.2); text-align: center;">
+                <p style="color: #cbd5e1; font-size: 0.85rem; font-style: italic;">💡 حكمة اليوم:</p>
+                <p id="motivation-text" style="color: #fff; font-weight: bold; font-size: 0.95rem; margin-top: 0.3rem;">خطوة صغيرة كل يوم تصنع فارقاً كبيراً! ابدأ بمهمتك الأولى الآن ✨</p>
+            </div>
+
+            <button class="btn" onclick="refreshTasksAndMotivation()" style="background: transparent; border: 1px solid #a78bfa; color: #a78bfa; margin-top: 1rem;">
+                🔄 تجديد المهام والرسالة التحفيزية
+            </button>
+
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+    <button class="btn" onclick="handleSupport('نفسي')" style="margin-top:0; background: #713faa; color: #fff; flex: 1;">
+        🧠 دعم نفسي
+    </button>
+    
+    <button class="btn" onclick="handleSupport('تقني')" style="margin-top:0; background: #b37fdd; color: #fff; flex: 1;">
+        🛠️ دعم تقني
+    </button>
+</div>
+        
+            <div class="form-group">
+                <label data-ar="مستوى الخبرة" data-en="Experience Level">مستوى الخبرة</label>
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.3rem;">(اختياري)</div>
+                <select id="exp-level">
+                    <option value="" data-ar="اختر المستوى..." data-en="Select level...">اختر المستوى...</option>
+                    <option value="Basic knowledge" data-ar="(أقل من سنة)" data-en="Beginner (0–1 yr)">(أقل من سنة)</option>
+                    <option value="beginner" data-ar="مبتدئ (٠–١ سنة)" data-en="Beginner (0–1 yr)">مبتدئ (٠–١ سنة)</option>
+                    <option value="junior" data-ar="مبتدئ متقدم (١–٣ سنوات)" data-en="Junior (1–3 yrs)">مبتدئ متقدم (١–٣ سنوات)</option>
+                </select>
+            </div>
+
+            <button class="btn btn-primary" onclick="goTo('page-jobs')">
+                <span data-ar="حفظ وتابع ←" data-en="Save & Continue →">حفظ وتابع ←</span>
+            </button>
+        </div>
+    </div>
+</section>
+
+    <!-- ================================================== 
+         صفحة 3 — الاختبار النفسي
+    ================================================== -->
+    <section class="page" id="page-test">
+        <div style="padding: 3rem 1rem; display:flex; justify-content:center;">
+            <div class="card">
+                <div style="text-align:center; margin-bottom:1.2rem;"><span style="font-size:2.2rem;">🧘</span></div>
+                <div class="section-head" style="text-align:center; margin-bottom:1rem;">
+                    <div class="section-title" style="font-size:1.5rem; font-weight:700;" data-ar="اختبار الملاءمة النفسية" data-en="Mental Fit Test">اختبار الملاءمة النفسية</div>
+                    <div class="section-sub" style="font-size:0.85rem; color:var(--text-muted);" data-ar="٣ أسئلة بسيطة لاكتشاف بيئة العمل المثالية لك" data-en="3 quick questions to discover your ideal work environment">٣ أسئلة بسيطة لاكتشاف بيئة العمل المثالية لك</div>
+                </div>
+
+                <!-- شريط التقدم -->
+                <div class="progress-bar-wrap">
+                    <div class="progress-bar-fill" id="test-prog" style="width:33%"></div>
+                </div>
+
+                <!-- السؤال 1 -->
+                <div class="q-block">
+                    <div class="q-text" data-ar=" هل تفضل العمل تحت الضغط؟" data-en=" Do you prefer working under pressure?">هل تفضل العمل تحت الضغط؟</div>
+                    <div class="q-options">
+                        <button class="opt-btn" onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('selected')); this.classList.add('selected');" data-ar="نعم" data-en="Yes">نعم</button>
+                        <button class="opt-btn" onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('selected')); this.classList.add('selected');" data-ar="لا" data-en="No">لا</button>
+                    </div>
+                </div>
+                <!--السؤال2-->
+                <div class="q-block">
+                <div class="q-text" data-ar="هل تفضل التركيز على مهمه واحده ولا اكتر من مهمه فى نفس الوقت؟" data-en="do you prefer focusing on one task or multitasking">هل تفضل التركيز على مهمه واحده ولا اكثر من مهمه فى نفس الوقت </div>
+            <div class="q-options">
+                 <button class="opt-btn" onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('selected')); this.classList.add('selected');" data-ar="مهمه واحده " data-en="one task">مهمه واحده</button>
+                 <button class="opt-btn" onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('selected')); this.classList.add('selected');" data-ar="عدة مهام" data-en="multiple tasks">عدة مهام </button>
+            </div>
+
+                <button class="btn btn-primary" onclick="goTo('jobs')">
+                    <span data-ar="اعرض وظائفي المناسبة ←" data-en="Show My Job Matches →">اعرض وظائفي المناسبة ←</span>
+                </button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ================================================== 
+         صفحة 4 — ترشيحات الوظائف
+    ================================================== -->
+    <section class="page" id="page-jobs">
+    <div style="padding: 3rem 1rem; display:flex; justify-content:center;">
+        <div class="card">
+            <div style="text-align:center; margin-bottom:1.5rem;">
+                <div id="profile-avatar" style="width:70px; height:70px; background:var(--purple-dark); border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:bold; margin-bottom:0.5rem; color: #fff;">أ</div>
+                <div style="font-size:1.1rem; font-weight:900; color:var(--text);" id="profile-name-disp"></div>
+                <div style="font-size:0.82rem; color:var(--text-muted);" id="profile-email-disp"></div>
+            </div>
+
+            <div class="form-group">
+                <label data-ar="مهاراتك (اضغط للاختيار)" data-en="Your Skills (tap to select)">مهاراتك (اضغط للاختيار)</label>
+                <div class="tags-wrap" id="skills-tags">
+                    <span class="tag" data-key="design" onclick="toggleTag(this)">تصميم</span>
+                    <span class="tag" data-key="ai" onclick="toggleTag(this)">ذكاء اصطناعي</span>
+                    <span class="tag" data-key="office" onclick="toggleTag(this)">برامج الأوفيس</span>
+                    <span class="tag" data-key="programming" onclick="toggleTag(this)">برمجة</span>
+                    <span class="tag" data-key="data_analyst" onclick="toggleTag(this)">تحليل بيانات</span>
+                    <span class="tag" data-key="marketing" onclick="toggleTag(this)">تسويق</span>
+                    <span class="tag" data-key="assistant" onclick="toggleTag(this)">مساعد</span>
+                    <span class="tag" data-key="content_creator" onclick="toggleTag(this)">منشئ محتوى</span>
+                </div>
+            </div>
+
+            <div id="support-box" style="margin-top: 2rem; padding: 1.2rem; background: rgba(255,255,255,0.05); border-radius: 12px; border: 1px dashed #a78bfa; display: none; text-align: right;">
+                <h4 id="box-job-title" style="color: var(--text); font-weight: 900; margin-bottom: 0.5rem; font-size: 1.1rem;"></h4>
+                <p id="box-job-env" style="color: #a78bfa; font-size: 0.85rem; margin-bottom: 1rem; font-style: italic; line-height: 1.5;"></p>
+                <!-- مكان لخيارات التفرعات إن وُجدت (مثال: تسويق -> رقمي/الكتروني/عام ، منشئ محتوى -> بوست/فيديو/كلاهما) -->
+                <div id="skill-variant-options" style="margin-bottom:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap;"></div>
+                <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin-bottom: 1rem;">
+                <p style="color: var(--text); font-size: 0.9rem; font-weight: bold; margin-bottom: 0.5rem;">✨ المهام المقترحة لراحتك النفسية:</p>
+                <ul id="box-job-tasks" style="color: var(--text-muted); font-size: 0.85rem; padding-right: 1.2rem; line-height: 1.6;"></ul>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section id="project-path-page" class="project-showcase-section">
+    <div class="showcase-container">
+        <div class="showcase-header">
+            <h2>دليل ومسار منصة MindFlow Systems</h2>
+            <p>تعرف على مضمون المشروع، واجهته الذكية، والمسار التوجيهي الذي يقدمه</p>
+        </div>
+
+        <div class="showcase-card current-build">
+            <h3>🎯 ما هو مضمون ومسار المشروع؟</h3>
+            <p>مشروع <strong>MindFlow Systems</strong> هو منصة متطورة تربط بين مسارين أساسيين:
+            <br><strong>المسار النفسي والسلوكي:</strong> من خلال فهم قدرات المستخدم وميوله الذهنية.
+            <br><strong>المسار المهني والبرمجي:</strong> عبر مطابقة هذه القدرات مع متطلبات سوق العمل الفعلي.</p>
+        </div>
+
+        <div class="showcase-card future-plan">
+            <h3>🖥️ واجهة النظام ومكوناتها التفاعلية</h3>
+            <p>تتميز واجهة المنصة بالبساطة والذكاء في عرض البيانات:</p>
+            <ul>
+                <li><strong>صندوق المهارات التفاعلي:</strong> يتيح للمستخدم إدخال مهاراته.</li>
+                <li><strong>محرك ترشيحات الوظائف:</strong> يربط المهارات بالوظائف تلقائياً.</li>
+                <li><strong>نظام الدعم النفسي والتقني:</strong> يوفر بيئة مريحة للإرشاد الفوري.</li>
+                <li><strong>محرك الرسائل التحفيزية:</strong> يمد المستخدم بحكم متجددة تعزز شغفه.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<script>
+const jobsData = {
+    "assistant": {
+        title: "مساعد منصة MindFlow Systems",
+        env: "بيئة عمل منظمة وواضحة تساعدك على تقليل التوتر والتركيز.",
+        tasks: ["دعم وتوجيه المستخدمين داخل المنصة", "ربط المهارات الشخصية بالبيئات الوظيفية المناسبة"]
+    },
+    "content_creator": {
+        title: "منشئ محتوى (Content Creator)",
+        env: "بيئة مرنة مع وقت كافي للعصف الذهني وتقليل الضغط النفسي.",
+        tasks: ["كتابة وتطوير النصوص والسيناريوهات الإبداعية للمنصات", "صناعة محتوى مرئي وجاذب يتناسب مع اهتمامات الجمهور"]
+    },
+    "data_analyst": {
+        title: "محلل بيانات (Data Analyst)",
+        env: "بيئة دقيقة ومنطقية تساعدك على العمل بتركيز عالي واستخراج الأنماط لتقليل التشتت الرقمي.",
+        tasks: ["جمع وتنظيم البيانات وتصفيتها لضمان دقتها", "تحويل الأرقام المعقدة إلى رسوم بيانية واضحة وسهلة الفهم"]
+    },
+    "programming": {
+        title: "مهندس برمجيات (Programming)",
+        env: "بيئة تقنية تدعم التعلم المستمر وتحسين الجودة مع مراجعات كود مرنة بدون توتر.",
+        tasks: ["كتابة أكواد نظيفة وقابلة للتطوير وإعادة الاستخدام", "حل المشكلات الخوارزمية وتحسين أداء وعمل النظام"]
+    },
+    "office": {
+        title: "أخصائي برامج أوفيس (Office Specialist)",
+        env: "بيئة تنظيمية مستقرة تعتمد على الدقة والروتين الصحي المريح لتقليل التشتت البصري.",
+        tasks: ["إعداد التقارير والخطابات الرسمية وتنظيم البيانات الحسابية والجداول الاحترافية"]
+    },
+    "ai": {
+        title: "مهندس ذكاء اصطناعي (AI)",
+        env: "بيئة مبتكرة تفتح لك مجالاً واسعاً للتجربة وتطوير أدوات ذكية بمعدلات أمان نفسية عالية.",
+        tasks: ["بناء وتدريب نماذج التعلم الآلي والتعامل مع الشبكات العصبية وتحليل البيانات الضخمة"]
+    },
+    "design": {
+        title: "مصمم جرافيك (Design)",
+        env: "بيئة إبداعية مفتوحة تعطيك مساحات واسعة للتجربة وإيقاع عمل مريح.",
+        tasks: ["تصميم الهويات البصرية والشعارات للشركات وإنشاء التصاميم الإعلانية للمنصات"]
+    },
+    "marketing": {
+        title: "أخصائي تسويق رقمي (Marketing)",
+        env: "بيئة تفاعلية حيوية مليئة بالأفكار المتجددة، تمنحك مرونة لتطبيق استراتيجيات مبتكرة.",
+        tasks: ["إدارة الحملات الإعلانية على منصات التواصل الاجتماعي", "تحليل سلوك المستهلك وتطوير خطط لزيادة انتشار المنصة"]
+    }
+};
+
+let selectedSkills = [];
+let selectedVariant = null; // holds variant choice e.g. 'marketing_digital' or 'content_video'
+
+// mappings for combined skills (two-skill combinations)
+const combinedJobs = {
+    'ai+office': {
+        title: 'مهندس تعليم آلي وخبير نظم مكتبية',
+        env: 'بيئة تقنية تدعم الحلول الذكية والتكامل مع أنظمة المكتب',
+        tasks: ['بناء نماذج ذكية لتحليل بيانات داخل نظام المؤسسة', 'أتمتة تقارير Office وربطها بنماذج AI']
+    },
+    'ai+programming': {
+        title: 'مهندس برمجيات ذكاء اصطناعي',
+        env: 'شركات تقنية متقدمة تعمل على تكامل النماذج مع الخدمات',
+        tasks: ['تطوير واجهات لرفع/اختبار نماذج ML', 'كتابة أكواد إنتاجية لنشر النموذج']
+    },
+    'ai+data_analyst': {
+        title: 'مهندس بيانات وذكاء اصطناعي',
+        env: 'فِرَق تحليل بيانات متقدمة وبيئات بحثية',
+        tasks: ['تحضير البيانات وتدريب النماذج', 'إنشاء لوحات قياس تفاعلية']
+    },
+    'ai+content_creator': {
+        title: 'منشئ محتوى مدعوم بالذكاء الاصطناعي',
+        env: 'استوديو محتوى يستخدم أدوات توليد ذكي لتسريع الإبداع',
+        tasks: ['استخدام أدوات AI لإنتاج مسودات نصية ومرئية', 'تحسين المحتوى بناء على تحليلات المشاهدين']
+    },
+    'marketing+data_analyst': {
+        title: 'مختص تسويق بياناتي',
+        env: 'فِرَق تسويق تعتمد على تحليلات دقيقة لقياس الأداء',
+        tasks: ['تحليل حملات تسويقية وتقديم توصيات مبنية على أرقام', 'بناء تقارير أداء قابلة للتنفيذ']
+    }
+};
+
+function goTo(pageId) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const targetPage = document.getElementById(pageId);
+    if (targetPage) targetPage.classList.add('active');
+}
+
+const STORAGE_KEYS = {
+    accounts: 'mindflow_accounts',
+    currentUser: 'mindflow_current_user'
+};
+
+function getStoredAccounts() {
+    try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.accounts)) || [];
+    } catch {
+        return [];
+    }
+}
+
+function saveStoredAccounts(accounts) {
+    localStorage.setItem(STORAGE_KEYS.accounts, JSON.stringify(accounts));
+}
+
+function setCurrentUser(user) {
+    if (user) {
+        localStorage.setItem(STORAGE_KEYS.currentUser, JSON.stringify(user));
+    } else {
+        localStorage.removeItem(STORAGE_KEYS.currentUser);
+    }
+}
+
+function getCurrentUser() {
+    try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.currentUser));
+    } catch {
+        return null;
+    }
+}
+
+function showAuthAlert(message, isError = true) {
+    const alertBox = document.getElementById('auth-alert');
+    if (!alertBox) return;
+    alertBox.textContent = message;
+    alertBox.classList.remove('alert-error', 'show');
+    if (isError) {
+        alertBox.classList.add('alert-error', 'show');
+    } else {
+        alertBox.classList.add('show');
+    }
+}
+
+function populateProfile(user) {
+    if (!user) return;
+    if (document.getElementById('profile-name-disp')) {
+        document.getElementById('profile-name-disp').textContent = user.name;
+    }
+    if (document.getElementById('profile-email-disp')) {
+        document.getElementById('profile-email-disp').textContent = user.email;
+    }
+    if (document.getElementById('profile-avatar')) {
+        document.getElementById('profile-avatar').textContent = user.name.charAt(0).toUpperCase();
+    }
+}
+
+function restoreSession() {
+    const savedUser = getCurrentUser();
+    const navbar = document.getElementById('navbar');
+    if (savedUser) {
+        populateProfile(savedUser);
+        goTo('page-profile');
+        if (navbar) navbar.classList.add('visible');
+    } else if (navbar) {
+        navbar.classList.remove('visible');
+    }
+}
+
+function toggleAuth() {
+    const signupForm = document.getElementById('signup-form');
+    const loginForm = document.getElementById('login-form');
+
+    if (signupForm && loginForm) {
+        const showSignup = signupForm.style.display === 'none';
+        signupForm.style.display = showSignup ? 'block' : 'none';
+        loginForm.style.display = showSignup ? 'none' : 'block';
+    }
+}
+
+function toggleLang() {
+    const btn = document.getElementById('lang-btn');
+    if (!btn) return;
+    const current = btn.textContent === 'EN' ? 'AR' : 'EN';
+    btn.textContent = current;
+    document.body.setAttribute('data-lang', current === 'EN' ? 'en' : 'ar');
+}
+
+function logout() {
+    setCurrentUser(null);
+    const navbar = document.getElementById('navbar');
+    if (navbar) navbar.classList.remove('visible');
+    goTo('page-auth');
+}
+
+function handleSignup() {
+    const name = document.getElementById('su-name').value.trim();
+    const email = document.getElementById('su-email').value.trim();
+    const password = document.getElementById('su-pass').value.trim();
+
+    if (name === '' || email === '' || password === '') {
+        showAuthAlert('من فضلك املأ جميع البيانات أولاً!');
+        return;
+    }
+
+    const accounts = getStoredAccounts();
+    const existingAccount = accounts.find(account => account.email.toLowerCase() === email.toLowerCase());
+
+    if (existingAccount) {
+        showAuthAlert('هذا البريد مستخدم بالفعل، حاول تسجيل الدخول بدلًا من إنشاء حساب جديد.');
+        return;
+    }
+
+    const newAccount = { name, email, password };
+    accounts.push(newAccount);
+    saveStoredAccounts(accounts);
+    setCurrentUser(newAccount);
+    populateProfile(newAccount);
+
+    const navbar = document.getElementById('navbar');
+    if (navbar) navbar.classList.add('visible');
+
+    goTo('page-profile');
+    showAuthAlert('تم إنشاء الحساب بنجاح', false);
+}
+
+function handleLogin() {
+    const email = document.getElementById('li-email').value.trim();
+    const password = document.getElementById('li-pass').value.trim();
+
+    if (email === '' || password === '') {
+        showAuthAlert('من فضلك أدخل البريد وكلمة المرور أولاً.');
+        return;
+    }
+
+    const accounts = getStoredAccounts();
+    const matchedAccount = accounts.find(account => account.email.toLowerCase() === email.toLowerCase() && account.password === password);
+
+    if (!matchedAccount) {
+        showAuthAlert('البريد أو كلمة المرور غير صحيحة.');
+        return;
+    }
+
+    setCurrentUser(matchedAccount);
+    populateProfile(matchedAccount);
+
+    const navbar = document.getElementById('navbar');
+    if (navbar) navbar.classList.add('visible');
+
+    goTo('page-profile');
+    showAuthAlert('تم تسجيل الدخول بنجاح', false);
+}
+
+window.addEventListener('DOMContentLoaded', restoreSession);
+
+// 1. مصفوفة رسائل الدعم النفسي والمهني المتكاملة (تم دمج جملكِ الرائعة هنا) ✨
+const psychologicalSupportMessages = [
+    "صحتك النفسية هي رأس مالك، خذ نفساً عميقاً وتابع بحب 🌸",
+    "أنت لست مضطراً لعمل كل شيء اليوم، يكفي أنك تحاول وتتقدم 🚀",
+    "النجاح عبارة عن تكرار لخطوات بسيطة ومستمرة، واصلي السعي يا بشرى 🌟",
+    "خد نفسا عميقا وتاكد ان هذا التعب سيمضي وانت اقوي مما تظن 🥰",
+    "🐥 اشطر كتكوت يبدء شغله كده كده يلا يا بطل!",
+    "انت تستحق استراحه لكي تعيد توزانك ..كوباية قهوه رايقه وتعالى نكمل ☕😉",
+    "فريق مايند فلو سيستمز يحيك على مجهودك وبيقولك انت بطل 🧠🦾",
+    "قبل اى انجاز اريد منك ان تطمئن صحتك النفسيه الاولوية لينا ❤😊",
+    "شكرا لك على جهدك اليوم ..تقدر تاخد راحه وقت ماتحب 😘",
+    "لاتنسي ان تبتسم لان ابتسامتك تصنع الفرق 😊",
+    "🧠 خذ شهيقاً لـ 4 ثوانٍ.. اكتم النفس لـ 4 ثوانٍ.. ثم زفير لـ 4 ثوانٍ. رتبي وقتك وخذي قسطاً من الراحة."
+];
+
+// 2. دالة اختيار رسالة دعم نفسي عشوائية متجددة عند كل ضغطة
+function generateRandomPsychologicalSupport() {
+    if (psychologicalSupportMessages.length > 0) {
+        const randomIndex = Math.floor(Math.random() * psychologicalSupportMessages.length);
+        const randomMessage = psychologicalSupportMessages[randomIndex];
+        
+        // إظهار الرسالة في نافذة تنبيه تفاعلية ومريحة للمستخدم
+        alert("💬 رسالة الدعم النفسي الموجهة لكِ اليوم:\n\n" + randomMessage);
+    }
+}
+
+// 3. دالة المهارات المحدثة بعد إزالة حكمة اليوم التلقائية
+function toggleTag(tagElement) {
+    const skillKey = tagElement.getAttribute('data-key');
+    if (!skillKey) return;
+
+    // toggle selection (allow up to 2 selections)
+    const isSelected = tagElement.classList.contains('selected');
+    if (isSelected) {
+        tagElement.classList.remove('selected');
+        selectedSkills = selectedSkills.filter(s => s !== skillKey);
+    } else {
+        if (selectedSkills.length >= 2) {
+            // remove oldest selection to allow new one (keep it simple)
+            const firstKey = selectedSkills.shift();
+            const firstEl = document.querySelector(`.tag[data-key="${firstKey}"]`);
+            if (firstEl) firstEl.classList.remove('selected');
+        }
+        tagElement.classList.add('selected');
+        selectedSkills.push(skillKey);
+    }
+
+    // reset variant when selection changes
+    selectedVariant = null;
+    updateSupportBox();
+}
+
+function renderVariantOptions(options) {
+    const container = document.getElementById('skill-variant-options');
+    if (!container) return;
+    container.innerHTML = '';
+    options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.style.padding = '0.4rem 0.6rem';
+        btn.style.fontSize = '0.85rem';
+        btn.style.width = 'auto';
+        btn.textContent = opt.label;
+        btn.onclick = () => {
+            selectedVariant = opt.key;
+            updateSupportBox();
+        };
+        // highlight if active
+        if (selectedVariant === opt.key) btn.style.background = 'var(--purple-dark)';
+        container.appendChild(btn);
+    });
+}
+
+function refreshTasksAndMotivation() {
+    updateSupportBox();
+
+    const motivationText = document.getElementById('motivation-text');
+    if (motivationText) {
+        const messages = [
+            'خطوة صغيرة كل يوم تصنع فارقاً كبيراً! ابدأ بمهمتك الأولى الآن ✨',
+            'أنت قادر على التقدم خطوة بخطوة وبدون ضغط 💜',
+            'كل جهد صغير يضيف لك ثقة ويقربك من هدفك 🌱'
+        ];
+        const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+        motivationText.textContent = randomMessage;
+    }
+}
+
+const flowQuestions = [
+    "مرحباً بك في بوت MindFlow! 🤖 ما هي مشكلتك الأساسية؟\n1. عطل في التسجيل\n2. بطء في تحميل الصفحات",
+    "تمام، هل جربت تحديث الصفحة باستخدام (Ctrl + F5)؟\n1. نعم وما زالت المشكلة قائمة\n2. لا، سأجرب الآن",
+    "شكراً لك، تم رفع تذكرتك لفريق الدعم الفني وسنرد عليك فوراً! 💜"
+];
+
+let currentQuestionIndex = 0;
+
+function handleSupport(type) {
+    if (type === 'نفسي') {
+        generateRandomPsychologicalSupport();
+    } else if (type === 'تقني') {
+        startFlowBot();
+    }
+}
+
+function startFlowBot() {
+    if (currentQuestionIndex < flowQuestions.length) {
+        const answer = prompt(flowQuestions[currentQuestionIndex]);
+
+        if (answer !== null && answer.trim() !== "") {
+            currentQuestionIndex++;
+            startFlowBot();
+        } else if (answer === null) {
+            currentQuestionIndex = 0;
+        }
+    } else {
+        currentQuestionIndex = 0;
+    }
+}
+
+function updateSupportBox() {
+    const box = document.getElementById('support-box');
+    const titleContainer = document.getElementById('box-job-title');
+    const envContainer = document.getElementById('box-job-env');
+    const tasksContainer = document.getElementById('box-job-tasks');
+    const variantContainer = document.getElementById('skill-variant-options');
+
+    if (!box || !tasksContainer) return;
+    tasksContainer.innerHTML = '';
+    if (variantContainer) variantContainer.innerHTML = '';
+
+    if (typeof selectedSkills === 'undefined' || selectedSkills.length === 0) {
+        box.style.display = 'none';
+        return;
+    }
+
+    box.style.display = 'block';
+    // Handle exactly two skills => try to match combinedJobs
+    if (selectedSkills.length === 2) {
+        const key = selectedSkills.slice().sort().join('+');
+        const combo = combinedJobs[key];
+        if (combo) {
+            if (titleContainer) titleContainer.textContent = combo.title;
+            if (envContainer) envContainer.textContent = combo.env;
+            combo.tasks.forEach(task => {
+                const li = document.createElement('li'); li.textContent = task; tasksContainer.appendChild(li);
+            });
+            return;
+        }
+        // fallback: show both individual matches stacked
+        if (titleContainer) titleContainer.textContent = 'ترشيحات متعددة حسب المهارات المختارة';
+        if (envContainer) envContainer.textContent = '';
+        selectedSkills.forEach(skill => {
+            const matched = jobsData[skill];
+            if (matched) {
+                const header = document.createElement('li'); header.style.fontWeight = '900'; header.textContent = matched.title; tasksContainer.appendChild(header);
+                matched.tasks.forEach(task => { const li = document.createElement('li'); li.textContent = '• ' + task; tasksContainer.appendChild(li); });
+            }
+        });
+        return;
+    }
+
+    // Single skill logic
+    const skill = selectedSkills[0];
+    // Marketing variants
+    if (skill === 'marketing') {
+        const options = [
+            { key: 'marketing_general', label: 'تسويق (عام)', job: { title: 'أخصائي تسويق', env: jobsData.marketing.env, tasks: jobsData.marketing.tasks } },
+            { key: 'marketing_digital', label: 'تسويق رقمي', job: { title: 'أخصائي تسويق رقمي', env: 'شركات ومؤسسات رقمية', tasks: ['إدارة حملات رقمية', 'تحليل أداء الإعلانات'] } },
+            { key: 'marketing_online', label: 'تسويق إلكتروني', job: { title: 'أخصائي تسويق إلكتروني', env: 'منصات التجارة الإلكترونية', tasks: ['تحسين المبيعات عبر القنوات الرقمية', 'تصميم استراتيجيات محتوى متكاملة'] } }
+        ];
+        renderVariantOptions(options.map(o=>({key:o.key,label:o.label})));
+        // if variant chosen, use it
+        if (selectedVariant) {
+            const chosen = options.find(o => o.key === selectedVariant);
+            if (chosen) {
+                if (titleContainer) titleContainer.textContent = chosen.job.title;
+                if (envContainer) envContainer.textContent = chosen.job.env;
+                chosen.job.tasks.forEach(task => { const li = document.createElement('li'); li.textContent = task; tasksContainer.appendChild(li); });
+                return;
+            }
+        }
+        // default show generic marketing
+        const matched = jobsData.marketing;
+        if (titleContainer) titleContainer.textContent = matched.title;
+        if (envContainer) envContainer.textContent = matched.env;
+        matched.tasks.forEach(task => { const li = document.createElement('li'); li.textContent = task; tasksContainer.appendChild(li); });
+        return;
+    }
+
+    // Content creator variants
+    if (skill === 'content_creator') {
+        const options = [
+            { key: 'content_posts', label: 'محتوى - بوستات', job: { title: 'منشئ محتوى - نص وصور', env: jobsData.content_creator.env, tasks: ['إنشاء بوستات نصية وصورية', 'تصميم جداول نشر ومتابعة الأداء'] } },
+            { key: 'content_video', label: 'محتوى - فيديو', job: { title: 'منتج فيديو ومونتاج', env: jobsData.content_creator.env, tasks: ['تخطيط وتصوير ومونتاج فيديوهات قصيرة', 'تحسين الفيديو لزيادة التفاعل'] } },
+            { key: 'content_both', label: 'كلاهما (بوست + فيديو)', job: { title: 'منشئ محتوى متعدد الوسائط', env: jobsData.content_creator.env, tasks: ['إنتاج محتوى مرئي ومكتوب وتنسيقه للنشر', 'متابعة استجابة الجمهور وتحسين المحتوى'] } }
+        ];
+        renderVariantOptions(options.map(o=>({key:o.key,label:o.label})));
+        if (selectedVariant) {
+            const chosen = options.find(o => o.key === selectedVariant);
+            if (chosen) {
+                if (titleContainer) titleContainer.textContent = chosen.job.title;
+                if (envContainer) envContainer.textContent = chosen.job.env;
+                chosen.job.tasks.forEach(task => { const li = document.createElement('li'); li.textContent = task; tasksContainer.appendChild(li); });
+                return;
+            }
+        }
+        // default
+        const matched = jobsData.content_creator;
+        if (titleContainer) titleContainer.textContent = matched.title;
+        if (envContainer) envContainer.textContent = matched.env;
+        matched.tasks.forEach(task => { const li = document.createElement('li'); li.textContent = task; tasksContainer.appendChild(li); });
+        return;
+    }
+
+    // default single skill
+    const matched = jobsData[skill] || {
+        title: 'مطور ومحلل نظم معلومات إدارية',
+        env: 'بيئة عمل برمجية وإدارية متكاملة',
+        tasks: ['التعامل مع المتطلبات اليومية وتطوير الحلول العملية.']
+    };
+    if (titleContainer) titleContainer.textContent = matched.title;
+    if (envContainer) envContainer.textContent = matched.env;
+    matched.tasks.forEach(task => { const li = document.createElement('li'); li.textContent = task; tasksContainer.appendChild(li); });
+}
+</script>
+</body>
+</html>
